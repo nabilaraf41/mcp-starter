@@ -70,3 +70,21 @@ test('runs as a real process', async () => {
   await c.close();
   assert.equal(await readFile(join(dir, 'hello.md'), 'utf8'), 'hi');
 });
+
+test('list notes sorted', async () => {
+  await call('save_note', { name: 'zebra', text: 'last' });
+  await call('save_note', { name: 'apple', text: 'first' });
+  await call('save_note', { name: 'banana', text: 'middle' });
+
+  const found = await call('list_notes', {});
+
+  assert.deepEqual(found.structuredContent, {
+    result: ['apple', 'banana', 'zebra'],
+  });
+});
+
+test('list notes before any note', async () => {
+  const found = await call('list_notes', {});
+
+  assert.deepEqual(found.structuredContent, { result: [] });
+});
