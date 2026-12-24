@@ -1,0 +1,8 @@
+{
+  "name": "mcp-starter",
+  "description": "Small, tested templates for MCP servers in Python and Node",
+  "owner": {"name": "MD Anwar Nabil Araf"},
+  "plugins": [
+    {"name": "mcp-starter", "source": "./", "description": "Start a new MCP server from a small, tested Python or Node template"}
+  ]
+}
