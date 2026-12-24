@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 
 import { createServer } from './server.js';
@@ -54,4 +55,18 @@ test('name cannot leave the folder', async () => {
     assert.ok(result.isError, JSON.stringify(name));
   }
   assert.ok(!existsSync(dir));
+});
+
+// The way Claude Code starts it. Also catches a stray console.log(), which breaks the protocol.
+test('runs as a real process', async () => {
+  const c = new Client({ name: 'test', version: '1.0.0' });
+  await c.connect(new StdioClientTransport({
+    command: process.execPath,
+    args: [join(import.meta.dirname, 'server.js')],
+    env: { NOTES_DIR: dir },
+    stderr: 'ignore',
+  }));
+  await c.callTool({ name: 'save_note', arguments: { name: 'hello', text: 'hi' } });
+  await c.close();
+  assert.equal(await readFile(join(dir, 'hello.md'), 'utf8'), 'hi');
 });

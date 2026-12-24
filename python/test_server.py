@@ -1,5 +1,7 @@
+import sys
+
 import pytest
-from mcp import Client
+from mcp import Client, StdioServerParameters
 
 import server
 
@@ -46,3 +48,12 @@ async def test_name_cannot_leave_the_folder(client, name):
     result = await client.call_tool("save_note", {"name": name, "text": "x"})
     assert result.is_error
     assert not server.NOTES.exists()
+
+
+@pytest.mark.anyio
+async def test_runs_as_a_real_process(tmp_path):
+    # The way Claude Code starts it. Also catches a stray print(), which breaks the protocol.
+    params = StdioServerParameters(command=sys.executable, args=[server.__file__], env={"NOTES_DIR": str(tmp_path)})
+    async with Client(params) as c:
+        await c.call_tool("save_note", {"name": "hello", "text": "hi"})
+    assert (tmp_path / "hello.md").read_text(encoding="utf-8") == "hi"
