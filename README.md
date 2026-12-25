@@ -16,6 +16,7 @@ The example keeps notes in a folder. It is short on purpose, and it shows the pa
 |---|---|---|
 | Tool that writes | `save_note` | checking input, never overwriting |
 | Tool that reads | `search_notes` | returning structured data |
+| Tool with no input | `list_notes` | an empty list is an answer, not an error |
 | Resource | `notes://{name}` | giving the app something to read |
 | Errors | "already exists, pick another name" | messages the model can act on |
 | Tests | in memory, and as a real process | catching a stray `print()` before your users do |
