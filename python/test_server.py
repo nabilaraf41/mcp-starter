@@ -57,3 +57,21 @@ async def test_runs_as_a_real_process(tmp_path):
     async with Client(params) as c:
         await c.call_tool("save_note", {"name": "hello", "text": "hi"})
     assert (tmp_path / "hello.md").read_text(encoding="utf-8") == "hi"
+
+
+@pytest.mark.anyio
+async def test_list_notes_sorted(client):
+    await client.call_tool("save_note", {"name": "zebra", "text": "last"})
+    await client.call_tool("save_note", {"name": "apple", "text": "first"})
+    await client.call_tool("save_note", {"name": "banana", "text": "middle"})
+
+    found = await client.call_tool("list_notes", {})
+    assert found.structured_content == {
+        "result": ["apple", "banana", "zebra"]
+    }
+
+
+@pytest.mark.anyio
+async def test_list_notes_before_any_note(client):
+    found = await client.call_tool("list_notes", {})
+    assert found.structured_content == {"result": []}

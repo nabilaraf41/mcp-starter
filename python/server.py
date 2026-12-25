@@ -37,6 +37,12 @@ def search_notes(query: str) -> list[str]:
     return sorted(p.stem for p in NOTES.glob("*.md") if query.lower() in p.read_text(encoding="utf-8").lower())
 
 
+@mcp.tool()
+def list_notes() -> list[str]:
+    """List all saved notes. Returns their names, sorted."""
+    return sorted(p.stem for p in NOTES.glob("*.md"))
+
+
 @mcp.resource("notes://{name}")
 def read_note(name: str) -> str:
     """The full text of one note."""

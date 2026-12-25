@@ -53,6 +53,31 @@ export function createServer(dir = process.env.NOTES_DIR ?? join(import.meta.dir
     },
   );
 
+  server.registerTool(
+    'list_notes',
+    {
+      description: 'List all saved notes. Returns their names, sorted.',
+      inputSchema: z.object({}),
+      outputSchema: z.object({ result: z.array(z.string()) }),
+    },
+    async () => {
+      const files = await readdir(dir).catch((e) => {
+        if (e.code === 'ENOENT') return [];
+        throw e;
+      });
+
+      const result = files
+        .filter((f) => f.endsWith('.md'))
+        .map((f) => f.slice(0, -3))
+        .sort();
+
+      return {
+        ...text(result.join('\n') || 'No notes found'),
+        structuredContent: { result },
+      };
+    },
+  );
+
   server.registerResource(
     'note',
     new ResourceTemplate('notes://{name}', { list: undefined }),
